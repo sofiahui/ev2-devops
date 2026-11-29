@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-pedidos
+  namespace: ep3
+  labels: {app: ms-pedidos, version: v1}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: ms-pedidos, version: v1}
+  template:
+    metadata:
+      labels: {app: ms-pedidos, version: v1}
+    spec:
+      containers:
+        - name: ms-pedidos
+          image: ghcr.io/sofiahui/ms-pedidos:latest
+          env:
+            - name: PRODUCTOS_URL
+              value: http://ms-productos:8081
+          ports:
+            - containerPort: 8000
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 15
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-pedidos
+  namespace: ep3
+  labels: {app: ms-pedidos}
+spec:
+  selector: {app: ms-pedidos}
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

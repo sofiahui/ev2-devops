@@ -1,0 +1,30 @@
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: ep3-gateway
+  namespace: ep3
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port: {number: 80, name: http, protocol: HTTP}
+      hosts: ["*"]
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: ep3-rutas
+  namespace: ep3
+spec:
+  hosts: ["*"]
+  gateways: [ep3-gateway]
+  http:
+    - match:
+        - uri: {prefix: /api/productos}
+      route:
+        - destination: {host: ms-productos, port: {number: 8081}}
+    - match:
+        - uri: {prefix: /pedidos}
+        - uri: {exact: /health}
+      route:
+        - destination: {host: ms-pedidos, port: {number: 8000}}

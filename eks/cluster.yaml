@@ -1,0 +1,26 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: ep3-cluster
+  region: us-east-1
+  version: "1.35"
+availabilityZones: ["us-east-1a", "us-east-1b"]
+iam:
+  serviceRoleARN: arn:aws:iam::354148270952:role/LabRole   # rol existente del Lab
+vpc:
+  nat:
+    gateway: Disable          # ahorro de costos: nodos en subredes públicas
+managedNodeGroups:
+  - name: ng-ep3
+    instanceType: t3.medium
+    desiredCapacity: 3
+    minSize: 2
+    maxSize: 3
+    volumeSize: 20
+    iam:
+      instanceRoleARN: arn:aws:iam::354148270952:role/LabRole
+addons:
+  - name: vpc-cni
+  - name: coredns
+  - name: kube-proxy
+  - name: amazon-cloudwatch-observability   # Container Insights (IE4)
